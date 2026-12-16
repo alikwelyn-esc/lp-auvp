@@ -1,6 +1,5 @@
 /*
- * Política de privacidade: texto jurídico copiado do WordPress, sem as fontes e os
- * tamanhos inline que o editor tinha deixado em cada trecho.
+ * Política de privacidade: texto jurídico do documento oficial (hoje a v3.0, de 14/12/2026).
  */
 
 .legal {
@@ -29,6 +28,17 @@
 
 .legal li + li {
   margin-top: 6px;
+}
+
+.legal .legal-setas {
+  margin: 6px 0 0;
+  list-style-type: "➔ ";
+}
+
+.legal hr {
+  margin: 24px 0;
+  border: 0;
+  border-top: 1px solid #d4d4d8;
 }
 
 .legal a {

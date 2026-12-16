@@ -4,6 +4,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
 ## [Não publicado]
 
+### Política de Privacidade v3.0 (dez/2026)
+
+- **`/politica-de-privacidade/`** com o texto da versão 3.0, de 14/12/2026 (antes,
+  a 2.0, de 30/10/2026). Mesma URL. O índice e os itens que estavam quebrados no
+  meio da frase foram refeitos.
+
 ### "Já tenho conta" no menu (dez/2026)
 
 - **Botão do menu** "Área do aluno" vira "Já tenho conta" e abre uma janela
