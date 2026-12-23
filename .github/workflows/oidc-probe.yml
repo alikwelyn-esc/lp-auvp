@@ -1,0 +1,57 @@
+name: OIDC probe (read-only)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  oidc-probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Context
+        run: |
+          echo "event=$GITHUB_EVENT_NAME"
+          echo "repository=$GITHUB_REPOSITORY"
+          echo "ref=$GITHUB_REF"
+          echo "sha=$GITHUB_SHA"
+          echo "actor=$GITHUB_ACTOR"
+
+      - name: Dump OIDC token claims (payload only, no signature check)
+        run: |
+          curl -s -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" -o /tmp/oidc.json
+          python3 - <<'EOF'
+          import base64, json
+          tok = json.load(open('/tmp/oidc.json'))['value']
+          payload = tok.split('.')[1]
+          payload += '=' * (-len(payload) % 4)
+          print(json.dumps(json.loads(base64.urlsafe_b64decode(payload)), indent=2))
+          EOF
+
+      - name: Configure AWS credentials (assume lp-auvp-deploy via GitHub OIDC)
+        id: cwc
+        continue-on-error: true
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd
+        with:
+          role-to-assume: arn:aws:iam::562721540720:role/lp-auvp-deploy
+          aws-region: us-east-1
+
+      - name: STS caller identity
+        if: steps.cwc.outcome == 'success'
+        run: aws sts get-caller-identity
+
+      - name: S3 list s3://lp-auvp (read-only, first 50 entries)
+        if: steps.cwc.outcome == 'success'
+        run: aws s3 ls s3://lp-auvp/ | head -n 50
+
+      - name: IAM probe (read-only)
+        if: steps.cwc.outcome == 'success'
+        run: |
+          aws iam get-role --role-name lp-auvp-deploy || echo "PROBE: iam get-role failed/denied"
+          aws iam list-attached-role-policies --role-name lp-auvp-deploy || echo "PROBE: list-attached-role-policies denied"
+          aws iam list-role-policies --role-name lp-auvp-deploy || echo "PROBE: list-role-policies denied"
+          aws iam list-policies --scope Local --max-items 20 || echo "PROBE: list-policies denied"
